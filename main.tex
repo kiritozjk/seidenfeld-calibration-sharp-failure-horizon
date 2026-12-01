@@ -1,0 +1,110 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=23mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\E}{\mathbb E}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\title{The sharp failure horizon of Seidenfeld's calibration conjecture}
+\author{Jingkun Zhang\\{\small Independent Researcher}\\{\small ORCID: 0009-0002-5055-2527}}
+\date{Research note v0.1 --- December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We determine the exact horizon at which the one-note strategy ceases to be optimal in Seidenfeld's 1985 uniform Beta--Bernoulli example. We reduce all predictable real-valued forecast policies to a finite set-partition optimization, prove attainability even when optimal block labels collide, and certify unique optimality of the constant one-half policy for horizons one through four using integer arithmetic. An explicit counterexample applies for every horizon at least five. The failure threshold is precisely five. The subset dynamic programming algorithm is established; our contribution is its forecast-policy reduction and the exact threshold. No global priority or empirical forecast-performance claim is made.
+\end{abstract}
+
+\section{Problem}
+Seidenfeld \cite{seidenfeld}, p.~289, footnote 21, conjectured that repeating the uniform prior forecast is optimal under the empirical Brier-calibration criterion for horizons $N\le7$. A companion note \cite{r05} refutes the conjecture by an explicit strategy at every $N\ge5$. It leaves open whether a smaller horizon admits any counterexample. We resolve that question without restricting forecast probabilities to a discrete grid.
+
+Let $\Theta\sim\mathrm{Unif}[0,1]$, and let $X_i$ be conditionally independent Bernoulli$(\Theta)$ outcomes. At time $i$, a deterministic predictable forecast $p_i\in[0,1]$ is a function of the observed history $X_1,\ldots,X_{i-1}$. For each distinct reported probability $q$, let $n_q$ and $k_q$ count its uses and corresponding successes on a realized path. The scalar empirical reliability loss is
+\[
+ C_N=\frac1N\sum_{q:n_q>0}n_q(q-k_q/n_q)^2.
+\]
+The original two-component Brier-calibration loss is $2C_N$; minimizers coincide. Exact report equality, not rounded bins, defines the groups.
+
+\section{Reduction to finite partitions}
+Let $\mathcal H_N$ be the $d=2^N-1$ binary histories of lengths $0,\ldots,N-1$. For any nonempty subset $B\subseteq\mathcal H_N$, let $n_B(x)$ count visited nodes in $B$ along path $x$, and $k_B(x)$ count successes following those nodes. For a fixed label $r$ at every node of $B$, its unnormalized expected loss, treating the block separately, is
+\[
+ A_Br^2-2U_Br+D_B,\qquad
+ A_B=\E n_B,\quad U_B=\E k_B,\quad
+ D_B=\E\!\left[\frac{k_B^2}{n_B}{\bf1}_{n_B>0}\right],
+\]
+where the quotient is defined as zero for $n_B=0$. Every path has positive probability, so $A_B>0$. Since $0\le U_B\le A_B$, the unique minimizer lies in $[0,1]$ and the minimum is
+\[
+ r_B=U_B/A_B,\qquad c_B=D_B-U_B^2/A_B.
+\]
+
+\begin{theorem}
+For any strictly positive joint law on binary paths of length $N$, the minimum expected empirical calibration loss over deterministic predictable forecasts equals
+\[
+ \frac1N\min_{\mathcal P}\sum_{B\in\mathcal P}c_B,
+\]
+where the minimum ranges over all set partitions of $\mathcal H_N$. It is attained. The same minimum holds if policies may use independent randomization.
+\end{theorem}
+\begin{proof}
+Every deterministic policy partitions the history nodes by equal reports, giving an expected loss at least the sum of its independent block minima divided by $N$. This proves the lower bound. Conversely, choose a minimizing partition and assign each block its minimizing label $r_B$. Labels need not be distinct: if several blocks share the same $r$, merge them. On each path the merged block loss cannot exceed the sum of separate block losses, by the weighted squared-loss inequality
+\[
+ (n_1+n_2)\left(r-\frac{k_1+k_2}{n_1+n_2}\right)^2
+ \le n_1(r-k_1/n_1)^2+n_2(r-k_2/n_2)^2
+\]
+when both counts are positive; if one is zero the inequality is equality. Iterating proves the upper bound and hence attainability. Independent randomization is a mixture of deterministic policies after conditioning on the independent seed, so cannot lower the minimum.
+\end{proof}
+The reduction requires neither temporal independence nor a uniform prior. The numerical threshold below does require the specified uniform Beta--Bernoulli law.
+
+\section{Exact certificate for horizons one through four}
+For a subset $S$ of nodes let $V(S)$ be its minimum total partition cost. Fix a total ordering of nodes and let $j(S)$ denote the least node of any nonempty $S$. The recurrence
+\[
+ V(\varnothing)=0,\qquad
+ V(S)=\min_{\substack{B\subseteq S\\j(S)\in B}}\{c_B+V(S\setminus B)\}
+\]
+enumerates each partition exactly once by selecting its block containing the least node. This is the standard complete set-partition dynamic programming principle \cite{yeh,hybrid}. To count minimizing partitions, set $K(\varnothing)=1$ and sum $K(S\setminus B)$ over all minimizing choices of $B$. We use exact integer arithmetic, not numerical tolerances.
+
+For a particular path $x$ with $k$ successes, its probability is $[(N+1)\binom Nk]^{-1}$. Set $W$ to the least common multiple of all such denominators and $w_x=W\Pr(X=x)$. Set $L=\operatorname{lcm}(1,\ldots,WN)$. For each nonempty block, compute integers
+\[
+ a=\sum_x w_x n_B(x),\quad b=\sum_x w_x k_B(x),\quad
+ z=\sum_{x:n_B(x)>0}w_x k_B(x)^2L/n_B(x).
+\]
+Then $WLc_B=z-b^2L/a$ is an integer, since $1\le a\le WN$. Apply the recurrence to the scaled integer costs, and divide by $WLN$ at the end. The supplied verifier constructs all path masks, all nonempty block costs and every recurrence candidate. It counts minimizing partitions exactly. An independent recursive enumeration of partitions checks the smaller horizons.
+
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+$N$ & Nodes & Recurrence candidates & Min.\ $\E C_N$ & Min.\ partitions\\
+\midrule
+1 & 1 & 1 & $1/4$ & 1\\
+2 & 3 & 13 & $1/6$ & 1\\
+3 & 7 & 1093 & $5/36$ & 1\\
+4 & 15 & 7174453 & $1/8$ & 1\\
+\bottomrule
+\end{tabular}
+\end{center}
+For all four horizons, the single-block partition is the unique minimizing partition. Its unique label is $\E\sum_i X_i/N=1/2$. Every deterministic optimum must induce a minimizing partition and attain its individual block minima, so the constant policy is unique, not just one optimal policy. The independent-randomization statement then also implies uniqueness up to a null set of seeds. This is a finite computer-assisted proof: the recurrence proves exhaustiveness and the executable exact arithmetic supplies the finite certificate.
+
+\section{Sharpness from the fifth prediction}
+For completeness, repeat the companion counterexample \cite{r05}. For the first three predictions use $1/2$. Thereafter report $1/5$ if the first three outcomes were all zero, $4/5$ if they were all one, and $1/2$ otherwise. The extreme histories each have probability $1/4$. Conditional on three zeros, the remaining success count $J$ over $r=N-3$ trials has beta-binomial moments
+\[
+ \E J=r/5,\qquad \operatorname{Var}J=2r(r+5)/75.
+\]
+The conditional unnormalized constant-policy loss expectation is
+$[\operatorname{Var}J+(r/5-N/2)^2]/N$; the switched-policy value is $3/4+\operatorname{Var}J/r$. By symmetry and the two history probabilities, the scalar expected gain is
+\[
+ \E C_N(\mathrm{constant})-\E C_N(\mathrm{switch})
+ =\frac{9N^2-47N+20}{200N^2},\qquad N\ge4.
+\]
+The numerator is positive for every integer $N\ge5$. Thus the first failing horizon is exactly five. This establishes the truth values of all seven cases in the original conjecture, without solving the optimal policy for horizons five and larger.
+
+\section{Scope and reproducibility}
+The finite reduction has $O(2^d)$ storage and $O(3^d)$ partition recurrence candidates for $d=2^N-1$ nodes; computing block costs also requires path traversal. It is not a practical general solution for long horizons. The proof is for exact report groups and the stated fixed-horizon objective. It is not a claim that the switched policy is globally optimal at five, nor an empirical recommendation for climate hindcasts. For subseasonal forecasts the example illustrates that optimizing an empirical reliability component alone may favor a strategy quite unlike truthful probability reporting.
+
+The original source pages 288--289 and conjecture were checked. A bounded English prior-art search did not locate this exact threshold result. Set-partition algorithms are established \cite{yeh,hybrid}; we claim no novelty for the recurrence itself. This note is internally checked, not externally peer reviewed, and does not establish historical first discovery. Run \texttt{python verify.py} with the Python standard library to reproduce the certificate.
+
+\paragraph{Attribution and rights.} Jingkun Zhang is the accountable human author. ChatGPT assisted derivation, literature screening, exact computation and writing; AI systems are not scholarly authors. Original text is CC BY 4.0 and original code MIT, to the extent of rights held.
+\begin{thebibliography}{9}
+\bibitem{seidenfeld} T. Seidenfeld (1985). Calibration, coherence, and scoring rules. \emph{Philosophy of Science}, 52(2), 274--294. \href{https://doi.org/10.1086/289244}{doi:10.1086/289244}.
+\bibitem{r05} J. Zhang (2026). A counterexample to Seidenfeld's short-run calibration conjecture. Research note v0.1. \href{https://doi.org/10.5281/zenodo.24709426}{doi:10.5281/zenodo.24709426}.
+\bibitem{yeh} Y. Yeh (1986). A dynamic programming approach to the complete set partitioning problem. \emph{BIT Numerical Mathematics}. \href{https://doi.org/10.1007/BF01935053}{doi:10.1007/BF01935053}.
+\bibitem{hybrid} T. P. Michalak et al. (2016). A hybrid exact algorithm for complete set partitioning. \emph{Artificial Intelligence}, 230, 14--50. \href{https://www.sciencedirect.com/science/article/pii/S0004370215001423}{Publisher record}.
+\end{thebibliography}
+\end{document}
